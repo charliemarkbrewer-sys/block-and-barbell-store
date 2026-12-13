@@ -116,19 +116,45 @@ page("/", layout({
 <section class="sec"><div class="wrap faq"><h2>Good questions</h2>${homeFaq.map(([q, a]) => `<details><summary>${esc(q)}</summary><div>${esc(a)}</div></details>`).join("")}</div></section>`,
 }));
 
-// ---------- shop ----------
+// ---------- shop + category pages ----------
+const catSlug = c => String(c || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const CAT_INTRO = {
+  "Home Court": "Hoops, balls and handles for the court you've got: your room, your hallway, your driveway.",
+  "Home Gym": "Compact training gear that turns any floor into a workout spot and packs away when you're done.",
+  "Gym Bag": "Small upgrades that ride in your bag and make every session smoother.",
+  "Training": "Drills and tools that build the skills and strength the scoreboard can't see.",
+  "Conditioning": "Get your wind up. Simple gear for cardio that actually hits.",
+  "Gear": "Finishing pieces for the fit and the grind.",
+};
+const cats = [...new Set(products.map(p => p.category).filter(Boolean))];
+const chips = active => `<nav class="chips" aria-label="Categories"><a href="/shop/"${active ? "" : ' aria-current="page"'}>All</a>${cats.map(c => `<a href="/shop/${catSlug(c)}/"${c === active ? ' aria-current="page"' : ""}>${esc(c)}</a>`).join("")}</nav>`;
+const listLd = list => ({ "@context": "https://schema.org", "@type": "ItemList", itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/products/${p.slug}/`), name: p.name })) });
 page("/shop/", layout({
   title: "Shop all gear", nav: "shop", pathname: "/shop/",
   desc: `Shop every ${cfg.name} product: home court hoops, magnetic gym bags, push-up boards and more.`,
-  jsonld: [{ "@context": "https://schema.org", "@type": "ItemList", itemListElement: products.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/products/${p.slug}/`), name: p.name })) }],
-  body: `<section class="sec"><div class="wrap"><h1 style="font-size:clamp(2.4rem,6vw,4rem)">Shop all</h1><p class="mut" style="margin-bottom:28px">${products.length} products. Free US shipping over $${cfg.freeShippingMinCents / 100}.</p>
+  jsonld: [listLd(products)],
+  body: `<section class="sec"><div class="wrap"><h1 style="font-size:clamp(2.4rem,6vw,4rem)">Shop all</h1><p class="mut" style="margin-bottom:18px">${products.length} products. Free US shipping over $${cfg.freeShippingMinCents / 100}.</p>${chips("")}
 <div class="grid">${products.map((p, i) => card(p, i < 2)).join("")}</div></div></section>`,
 }));
+for (const c of cats) {
+  const list = products.filter(p => p.category === c);
+  const intro = CAT_INTRO[c] || `Shop ${c.toLowerCase()} gear from ${cfg.name}.`;
+  page(`/shop/${catSlug(c)}/`, layout({
+    title: `${c} gear`, nav: "shop", pathname: `/shop/${catSlug(c)}/`,
+    desc: `${intro} ${list.length} ${list.length === 1 ? "product" : "products"}, free US shipping over $${cfg.freeShippingMinCents / 100}.`.slice(0, 160),
+    jsonld: [listLd(list), { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Shop", item: abs("/shop/") }, { "@type": "ListItem", position: 2, name: c, item: abs(`/shop/${catSlug(c)}/`) }] }],
+    body: `<section class="sec"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb" style="padding-top:0;margin-bottom:10px"><a href="/">Home</a> / <a href="/shop/">Shop</a> / <span aria-current="page">${esc(c)}</span></nav><h1 style="font-size:clamp(2.4rem,6vw,4rem)">${esc(c)}</h1><p class="mut" style="margin-bottom:18px">${esc(intro)}</p>${chips(c)}
+<div class="grid">${list.map((p, i) => card(p, i < 2)).join("")}</div></div></section>`,
+  }));
+}
 
 // ---------- product pages ----------
 for (const p of products) {
   const off = p.compareAt > p.price ? Math.round((1 - p.price / p.compareAt) * 100) : 0;
-  const related = products.filter(x => x.id !== p.id).slice(0, 3);
+  // Same category first, then the next products in the list, so every page links to different items.
+  const idx = products.indexOf(p);
+  const others = products.slice(idx + 1).concat(products.slice(0, idx)).filter(x => x.inStock !== false);
+  const related = others.filter(x => x.category === p.category).concat(others.filter(x => x.category !== p.category)).slice(0, 3);
   const specs = Object.entries(p.specs || {});
   const ld = {
     "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.description, image: abs(p.image), sku: p.id, brand: { "@type": "Brand", name: cfg.name },
@@ -136,10 +162,10 @@ for (const p of products) {
       shippingDetails: { "@type": "OfferShippingDetails", shippingDestination: { "@type": "DefinedRegion", addressCountry: "US" } },
       hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "US", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: cfg.returnDays } },
   };
-  const crumbLd = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Shop", item: abs("/shop/") }, { "@type": "ListItem", position: 2, name: p.name, item: abs(`/products/${p.slug}/`) }] };
+  const crumbLd = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Shop", item: abs("/shop/") }, ...(p.category ? [{ "@type": "ListItem", position: 2, name: p.category, item: abs(`/shop/${catSlug(p.category)}/`) }] : []), { "@type": "ListItem", position: p.category ? 3 : 2, name: p.name, item: abs(`/products/${p.slug}/`) }] };
   page(`/products/${p.slug}/`, layout({
     title: p.name, pathname: `/products/${p.slug}/`, desc: `${p.tagline || ""} ${p.description}`.trim().slice(0, 158), jsonld: [ld, crumbLd], ogImage: p.ogImage || "/assets/img/og.png", nav: "shop", head: `<script>window.PRODUCT=${JSON.stringify({ id: p.id, price: p.price })}</script>`,
-    body: `<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/shop/">Shop</a> / <span aria-current="page">${esc(p.name)}</span></nav>
+    body: `<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/shop/">Shop</a> / ${p.category ? `<a href="/shop/${catSlug(p.category)}/">${esc(p.category)}</a> / ` : ""}<span aria-current="page">${esc(p.name)}</span></nav>
 <div class="pdp"><div class="gal"><img src="${p.image}" alt="${esc(p.name)}" width="800" height="800" fetchpriority="high"></div>
 <div><span class="cat mut" style="text-transform:uppercase;letter-spacing:.08em;font-size:.8rem">${esc(p.category || "")}</span><h1 style="font-size:clamp(2.2rem,5vw,3.6rem)">${esc(p.name)}</h1>
 <p class="mut" style="font-size:1.1rem">${esc(p.tagline || "")}</p>
@@ -176,7 +202,7 @@ ${hasPP ? '<div id="paypal-buttons"></div>' : ""}
 }));
 page("/thank-you/", layout({
   title: "Order confirmed", pathname: "/thank-you/", noindex: true, desc: "Thanks for your order.",
-  body: `<div class="wrap prose" style="text-align:center;margin:0 auto"><h1>You're <span class="volt">in the game.</span></h1><p>Thanks for your order. A receipt is on its way to your email. We'll send tracking as soon as your gear ships, usually within ${cfg.processingDays} business days.</p><p class="mut">Questions? Email <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a>.</p><a class="btn" href="/shop/">Keep shopping</a></div>`,
+  body: `<div class="wrap prose" style="text-align:center;margin:0 auto"><h1>You're <span class="volt">in the game.</span></h1><p>Thanks for your order. A receipt is on its way to your email. We'll email tracking as soon as your gear ships, usually within ${cfg.processingDays} business days, and most orders arrive ${cfg.shippingDays} business days after that.</p><p class="mut">Questions? Email <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a>.</p><a class="btn" href="/shop/">Keep shopping</a></div>`,
 }));
 page("/404.html", layout({
   title: "Page not found", pathname: "/404.html", noindex: true, desc: "Page not found.",

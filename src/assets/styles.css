@@ -194,3 +194,8 @@ table.specs td:first-child{color:var(--tx);font-weight:600;width:40%}
 .nl .btn{padding:12px 18px;font-size:.8rem}
 .nl-msg{font-size:.85rem;color:var(--volt);margin-top:8px;min-height:1.2em}
 .faq{max-width:820px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 22px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.9rem;color:var(--tx)}
+.chips a:hover{border-color:var(--volt)}
+.chips a[aria-current=page]{background:var(--volt);color:#0b0b0c;border-color:var(--volt);font-weight:700}
