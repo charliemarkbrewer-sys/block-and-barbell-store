@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bagify Dashboard</title>
+<style>
+:root{--bg:#0b0b0c;--s1:#141416;--s2:#1c1c20;--line:#2a2a30;--tx:#f4f1ea;--mut:#a3a09a;--volt:#c8ff2e;--fire:#ff5a1f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+h1{font-size:1.2rem;margin:0 auto 0 0;text-transform:uppercase;letter-spacing:.04em}h1 span{color:var(--volt)}
+button,.file{background:var(--s2);border:1px solid var(--line);color:var(--tx);border-radius:999px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.pri{background:var(--volt);color:#000;border-color:var(--volt)}button.dng{color:var(--fire)}
+.file input{display:none}
+main{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 70px)}
+aside{border-right:1px solid var(--line);padding:16px;position:sticky;top:70px;align-self:start;max-height:calc(100vh - 70px);overflow:auto}
+.item{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.item:hover{background:var(--s1)}.item.on{border-color:var(--volt);background:var(--s1)}
+.item img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--s2)}
+.item small{display:block;color:var(--mut)}
+form{padding:24px;max-width:860px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px}.full{grid-column:1/-1}
+label{display:block;font-weight:600;font-size:.85rem;margin-bottom:4px}label em{font-weight:400;color:var(--mut);font-style:normal}
+input,textarea,select{width:100%;background:var(--s1);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px 12px;font:inherit}
+textarea{min-height:90px;resize:vertical}
+.chk{display:flex;gap:18px}.chk label{display:flex;gap:6px;align-items:center;font-weight:500}.chk input{width:auto}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--volt);margin:26px 0 10px}
+.help{background:var(--s1);border:1px dashed var(--line);border-radius:12px;padding:14px 18px;color:var(--mut);margin:0 0 20px}
+.help b{color:var(--tx)}
+.margin{font-weight:700}.margin.bad{color:var(--fire)}.margin.ok{color:var(--volt)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:20px 24px 0;max-width:908px}
+.stat{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:14px}.stat b{display:block;font-size:1.5rem}.stat small{color:var(--mut)}
+.launch{margin:20px 24px 0;max-width:860px;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:6px 18px 14px}
+.launch summary{cursor:pointer;font-weight:700;padding:10px 0}.launch label{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:.92rem;margin:8px 0}.launch input{width:auto;margin-top:4px}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:4px 0 8px}.bar i{display:block;height:100%;background:var(--volt)}
+@media(max-width:800px){.stats{grid-template-columns:1fr 1fr}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--volt);color:#000;padding:10px 18px;border-radius:999px;font-weight:700;display:none}
+@media(max-width:800px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.g{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Bagify <span>Dashboard</span></h1>
+<label class="file">Open products.json<input type="file" id="open" accept=".json,application/json"></label>
+<button id="add">+ New product</button><button class="pri" id="save">Download products.json</button></header>
+<main><aside><div id="list"></div></aside>
+<div><div class="stats" id="stats"></div>
+<details class="launch" id="launch" open><summary>Launch checklist <span id="lc-n" style="color:var(--mut);font-weight:400"></span></summary><div class="bar"><i id="lc-bar"></i></div><div id="lc"></div></details>
+<form id="f" autocomplete="off">
+<div class="help"><b>How this works:</b> open <b>src/products.json</b>, edit, then click <b>Download products.json</b> and replace the old file in <b>src/</b> with it. Put product photos in <b>src/assets/img/</b> (square JPG or WebP, about 1200&times;1200, under 200 KB). Your changes go live the next time the site is deployed. Nothing on this page is uploaded anywhere.</div>
+<h2>Basics</h2>
+<div class="g">
+<div class="full"><label>Product name</label><input name="name" required></div>
+<div class="full"><label>Tagline <em>(one short line under the name)</em></label><input name="tagline"></div>
+<div><label>Price ($)</label><input name="price" type="number" step="0.01" min="0.5" required></div>
+<div><label>Compare-at price ($) <em>(optional, shows as a sale)</em></label><input name="compareAt" type="number" step="0.01" min="0"></div>
+<div><label>Category</label><input name="category"></div>
+<div><label>Badge <em>(e.g. Best seller, optional)</em></label><input name="badge"></div>
+<div class="full"><label>Color/option choices <em>(comma separated, leave empty if none)</em></label><input name="options"></div>
+<div class="full chk"><label><input type="checkbox" name="inStock"> In stock</label><label><input type="checkbox" name="featured"> Show on home page</label></div>
+</div>
+<h2>Page content</h2>
+<div class="g">
+<div class="full"><label>Description</label><textarea name="description" required></textarea></div>
+<div class="full"><label>Bullet points <em>(one per line)</em></label><textarea name="bullets"></textarea></div>
+<div class="full"><label>Specs <em>(one per line, like Size: 60 x 30 cm)</em></label><textarea name="specs"></textarea></div>
+<div class="full"><label>Image path <em>(e.g. /assets/img/my-photo.webp)</em></label><input name="image" required></div>
+</div>
+<h2>Supplier (private, never shown on the store)</h2>
+<div class="g">
+<div><label>Supplier name</label><input name="supName"></div>
+<div><label>Your cost incl. shipping ($)</label><input name="supCost" type="number" step="0.01" min="0"></div>
+<div class="full"><label>Supplier product link</label><input name="supUrl" type="url"></div>
+<div class="full">Profit per sale before fees: <span class="margin" id="margin">-</span></div>
+</div>
+<h2>Advanced</h2>
+<div class="g">
+<div><label>ID <em>(never change after launch)</em></label><input name="id" pattern="[a-z0-9-]+" required></div>
+<div><label>URL slug</label><input name="slug" pattern="[a-z0-9-]+" required></div>
+</div>
+<p style="margin-top:24px"><button type="button" class="dng" id="del">Delete this product</button> <button type="button" id="dup">Duplicate</button></p>
+</form></div></main>
+<div class="toast" id="toast"></div>
+<script>
+let items=[],cur=0;const $=s=>document.querySelector(s),f=$("#f");
+const slugify=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",1800)};
+function list(){$("#list").innerHTML=items.map((p,i)=>`<div class="item${i===cur?" on":""}" data-i="${i}"><img src="${p.image&&!p.image.startsWith("/")?p.image:"src"+(p.image||"")}" alt="" onerror="this.style.visibility='hidden'"><div><b>${p.name||"Untitled"}</b><small>$${(p.price/100||0).toFixed(2)}${p.inStock===false?" &middot; sold out":""}</small></div></div>`).join("")||'<p style="color:var(--mut)">Open your products.json to start.</p>';
+  document.querySelectorAll(".item").forEach(e=>e.onclick=()=>{cur=+e.dataset.i;fill();list()})}
+function fill(){const p=items[cur];f.hidden=!p;if(!p)return;const E=f.elements;
+  E.name.value=p.name||"";E.tagline.value=p.tagline||"";E.price.value=p.price?(p.price/100).toFixed(2):"";E.compareAt.value=p.compareAt?(p.compareAt/100).toFixed(2):"";
+  E.category.value=p.category||"";E.badge.value=p.badge||"";E.options.value=(p.options||[]).join(", ");E.inStock.checked=p.inStock!==false;E.featured.checked=!!p.featured;
+  E.description.value=p.description||"";E.bullets.value=(p.bullets||[]).join("\n");E.specs.value=Object.entries(p.specs||{}).map(([k,v])=>k+": "+v).join("\n");E.image.value=p.image||"";
+  const s=p.supplier||{};E.supName.value=s.name||"";E.supCost.value=s.cost?s.cost:"";E.supUrl.value=s.url||"";E.id.value=p.id||"";E.slug.value=p.slug||"";margin()}
+function read(){const E=f.elements,p=items[cur];const c=v=>v===""?null:Math.round(parseFloat(v)*100);
+  Object.assign(p,{name:E.name.value.trim(),tagline:E.tagline.value.trim(),price:c(E.price.value)||0,compareAt:c(E.compareAt.value),category:E.category.value.trim(),badge:E.badge.value.trim(),
+  options:E.options.value.split(",").map(s=>s.trim()).filter(Boolean),inStock:E.inStock.checked,featured:E.featured.checked,description:E.description.value.trim(),
+  bullets:E.bullets.value.split("\n").map(s=>s.trim()).filter(Boolean),specs:Object.fromEntries(E.specs.value.split("\n").map(l=>l.split(/:(.*)/s)).filter(a=>a[0].trim()&&a[1]).map(a=>[a[0].trim(),a[1].trim()])),
+  image:E.image.value.trim(),supplier:{name:E.supName.value.trim(),url:E.supUrl.value.trim(),cost:parseFloat(E.supCost.value)||0},id:E.id.value.trim(),slug:E.slug.value.trim()});
+  if(!p.compareAt)delete p.compareAt}
+function margin(){const E=f.elements,pr=parseFloat(E.price.value)||0,co=parseFloat(E.supCost.value)||0,m=$("#margin");
+  if(!pr||!co){m.textContent="add price and cost to see it";m.className="margin";return}
+  const fee=pr*0.029+0.30,profit=pr-co-fee;m.textContent=`$${profit.toFixed(2)} (${Math.round(profit/pr*100)}% margin, after about $${fee.toFixed(2)} card fee)`;m.className="margin "+(profit/pr<0.3?"bad":"ok")}
+f.addEventListener("input",e=>{if(!items[cur])return;if(e.target.name==="name"&&!items[cur]._locked){f.elements.slug.value=slugify(e.target.value);if(!items[cur]._saved)f.elements.id.value=slugify(e.target.value).slice(0,40)}read();list();margin()});
+$("#open").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{items=JSON.parse(await file.text());items.forEach(p=>{p._locked=true;p._saved=true});cur=0;fill();list();toast("Loaded "+items.length+" products")}catch{alert("That file isn't valid products.json")}};
+$("#add").onclick=()=>{items.push({id:"new-product-"+(items.length+1),slug:"new-product-"+(items.length+1),name:"",price:0,inStock:true,featured:false,options:[],bullets:[],specs:{},image:"/assets/img/",description:"",supplier:{name:"",url:"",cost:0}});cur=items.length-1;fill();list();f.elements.name.focus()};
+$("#dup").onclick=()=>{const c=JSON.parse(JSON.stringify(items[cur]));c.id+="-copy";c.slug+="-copy";c.name+=" copy";delete c._locked;delete c._saved;items.push(c);cur=items.length-1;fill();list()};
+$("#del").onclick=()=>{if(confirm("Delete "+(items[cur].name||"this product")+"?")){items.splice(cur,1);cur=Math.max(0,cur-1);fill();list()}};
+$("#save").onclick=()=>{const bad=items.find(p=>!p.name||!p.price||!p.image||!p.description||!p.id);if(bad){alert("Every product needs a name, price, image and description. Check: "+(bad.name||bad.id));return}
+  const ids=items.map(p=>p.id);if(new Set(ids).size!==ids.length){alert("Two products share the same ID. Make each ID unique.");return}
+  const out=items.map(({_locked,_saved,...p})=>p);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)+"\n"],{type:"application/json"}));a.download="products.json";a.click();toast("Downloaded. Replace src/products.json with it.")};
+const STEPS=["Pick your final products and order a sample of each","Replace placeholder photos, specs and supplier links here","Fill in your name, email, address and state in src/site.config.json","Set real processing and shipping days in site.config.json","Create a free Cloudflare account and deploy the store","Create a Stripe account and add your secret key to Cloudflare","Place a test order with Stripe's test card 4242 4242 4242 4242","Switch Stripe to live mode and add the live key","Optional: connect PayPal, Klaviyo email signups, and TikTok or Meta pixels","Optional: buy a custom domain (about $10 a year)"];
+const LK="bagify_launch";let done={};try{done=JSON.parse(localStorage.getItem(LK))||{}}catch{}
+function launch(){const n=STEPS.filter((_,i)=>done[i]).length;document.getElementById("lc-n").textContent=n+" of "+STEPS.length+" done";document.getElementById("lc-bar").style.width=n/STEPS.length*100+"%";
+  document.getElementById("lc").innerHTML=STEPS.map((t,i)=>`<label><input type="checkbox" data-i="${i}"${done[i]?" checked":""}>${t}</label>`).join("");
+  document.querySelectorAll("#lc input").forEach(c=>c.onchange=()=>{done[c.dataset.i]=c.checked;try{localStorage.setItem(LK,JSON.stringify(done))}catch{}launch()})}
+function stats(){const live=items.filter(p=>p.inStock!==false),m=items.filter(p=>p.price&&p.supplier&&p.supplier.cost).map(p=>{const pr=p.price/100,fee=pr*.029+.3;return(pr-p.supplier.cost-fee)/pr});
+  const avg=m.length?Math.round(m.reduce((a,b)=>a+b,0)/m.length*100)+"%":"-",ph=items.filter(p=>JSON.stringify(p).includes("PLACEHOLDER")).length;
+  document.getElementById("stats").innerHTML=[[items.length,"products"],[live.length,"in stock"],[avg,"avg margin"],[ph,"still have placeholders"]].map(([v,l])=>`<div class="stat"><b>${v}</b><small>${l}</small></div>`).join("")}
+const _list=list;list=function(){_list();stats()};
+launch();fill();list();
+</script></body></html>

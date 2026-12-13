@@ -1,0 +1,25 @@
+{
+  "name": "Block & Barbell",
+  "shortName": "B&B",
+  "tagline": "Street-built gear for the home court and the home gym.",
+  "url": "https://example.pages.dev",
+  "email": "charliemarkbrewer@gmail.com",
+  "legalName": "Charlie Brewer",
+  "businessAddress": "",
+  "state": "Indiana",
+  "currency": "usd",
+  "freeShippingMinCents": 4900,
+  "flatShippingCents": 499,
+  "processingDays": "1-3",
+  "shippingDays": "7-14",
+  "returnDays": 30,
+  "paypalClientId": "",
+  "announcement": "Free US shipping on orders over $49",
+  "social": {
+    "tiktok": "",
+    "instagram": ""
+  },
+  "emailSignup": false,
+  "metaPixelId": "",
+  "tiktokPixelId": ""
+}

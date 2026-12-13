@@ -1,0 +1,392 @@
+[
+  {
+    "id": "laundry-hoop",
+    "slug": "over-the-door-laundry-hoop",
+    "name": "Buzzer Beater Laundry Hoop",
+    "tagline": "Turn every dirty shirt into a fadeaway.",
+    "price": 2999,
+    "compareAt": 3999,
+    "category": "Home Court",
+    "badge": "Best seller",
+    "featured": true,
+    "inStock": true,
+    "options": [
+      "Black / Volt",
+      "White / Orange"
+    ],
+    "image": "/assets/img/laundry-hoop.svg",
+    "description": "A full-size mesh hamper with a backboard and rim that hangs over any door. Shoot your laundry, keep the floor clear, and make the bedroom feel like the gym.",
+    "bullets": [
+      "Hangs over any standard door with no drilling",
+      "Deep mesh basket holds a full week of laundry",
+      "Pull-cord bottom lets you empty it in one move",
+      "Folds flat for dorms, travel, and small rooms"
+    ],
+    "specs": {
+      "Size": "PLACEHOLDER",
+      "Material": "PLACEHOLDER",
+      "Weight": "PLACEHOLDER"
+    },
+    "supplier": {
+      "name": "PLACEHOLDER (estimate from AliExpress search, confirm)",
+      "url": "https://example.com/supplier-link",
+      "cost": 10
+    }
+  },
+  {
+    "id": "bottle-bag",
+    "slug": "magnetic-gym-bottle-bag",
+    "name": "Lockbox Magnetic Bottle Bag",
+    "tagline": "Snaps to the rack. Holds your phone, keys, and water.",
+    "price": 2499,
+    "compareAt": 3499,
+    "category": "Gym Bag",
+    "badge": "New drop",
+    "featured": true,
+    "inStock": true,
+    "options": [
+      "Matte Black",
+      "Concrete Grey"
+    ],
+    "image": "/assets/img/bottle-bag.svg",
+    "description": "A slim insulated sleeve with strong magnets on the back, so it locks onto squat racks, cable machines, and treadmills. Your bottle stays cold and your phone stays off the floor.",
+    "bullets": [
+      "Magnet panel grips steel gym equipment",
+      "Insulated sleeve fits most 24 to 32 oz bottles",
+      "Zip pocket for phone, keys, cards, and earbuds",
+      "Wipe-clean, sweat-proof outer shell"
+    ],
+    "specs": {
+      "Fits": "PLACEHOLDER",
+      "Material": "PLACEHOLDER",
+      "Weight": "PLACEHOLDER"
+    },
+    "supplier": {
+      "name": "PLACEHOLDER (estimate from AliExpress search, confirm)",
+      "url": "https://example.com/supplier-link",
+      "cost": 7
+    }
+  },
+  {
+    "id": "pushup-board",
+    "slug": "foldable-push-up-board",
+    "name": "Block Party Push-Up Board",
+    "tagline": "Color-coded reps for chest, shoulders, and tris.",
+    "price": 3499,
+    "compareAt": 4999,
+    "category": "Home Gym",
+    "badge": "Staff pick",
+    "featured": true,
+    "inStock": true,
+    "options": [
+      "Volt",
+      "Blaze Orange"
+    ],
+    "image": "/assets/img/pushup-board.svg",
+    "description": "A folding board with color-coded handle positions, so every set hits a different muscle. Unfold it in your room, at the park, or anywhere you have two square feet.",
+    "bullets": [
+      "Color-coded grip zones for chest, shoulders, back, and triceps",
+      "Non-slip rotating handles that are easy on wrists",
+      "Folds in half and stores under a bed",
+      "No assembly. Unfold and start your set"
+    ],
+    "specs": {
+      "Size": "PLACEHOLDER",
+      "Material": "PLACEHOLDER",
+      "Max load": "PLACEHOLDER"
+    },
+    "supplier": {
+      "name": "PLACEHOLDER (estimate from AliExpress search, confirm)",
+      "url": "https://example.com/supplier-link",
+      "cost": 11
+    }
+  },
+  {
+    "id": "glow-basketball",
+    "slug": "glow-in-the-dark-basketball",
+    "name": "Night Shift Glow Basketball",
+    "tagline": "Charges in light. Glows on the court after dark.",
+    "price": 3999,
+    "compareAt": 5499,
+    "category": "Home Court",
+    "badge": "Trending",
+    "featured": true,
+    "inStock": true,
+    "options": [
+      "Size 7 (men's)",
+      "Size 6 (women's / youth)"
+    ],
+    "image": "/assets/img/glow-basketball.svg",
+    "description": "A full-size basketball with a glow-in-the-dark finish that soaks up light and lights up the court when the sun goes down. Built for late-night runs and clips that look crazy on camera.",
+    "bullets": [
+      "Glows for night games after charging in sunlight or a flashlight",
+      "Grippy composite cover for indoor and outdoor courts",
+      "Comes with a needle pump so it's ready out of the box",
+      "Makes a standout gift for any hooper"
+    ],
+    "specs": {
+      "Size": "PLACEHOLDER",
+      "Material": "PLACEHOLDER",
+      "Glow time": "PLACEHOLDER"
+    },
+    "supplier": {
+      "name": "PLACEHOLDER (estimate from AliExpress search, confirm)",
+      "url": "https://example.com/supplier-link",
+      "cost": 12
+    }
+  },
+  {
+    "id": "door-mini-hoop",
+    "slug": "over-the-door-mini-basketball-hoop",
+    "name": "Dorm Room Dunk Mini Hoop",
+    "tagline": "Breakaway rim for your bedroom door.",
+    "price": 3499,
+    "compareAt": 4499,
+    "category": "Home Court",
+    "badge": "",
+    "featured": true,
+    "inStock": true,
+    "options": [],
+    "image": "/assets/img/door-mini-hoop.svg",
+    "description": "A shatter-resistant mini backboard with a spring breakaway rim that hangs over any door. Includes a mini ball so you can start shooting the second you open the box.",
+    "bullets": [
+      "Hangs over any standard door with padded hooks, no drilling",
+      "Spring-loaded breakaway rim for real dunks",
+      "Mini ball and pump included",
+      "Fits dorms, bedrooms, and offices"
+    ],
+    "specs": {
+      "Backboard size": "PLACEHOLDER",
+      "Rim size": "PLACEHOLDER",
+      "Ball size": "PLACEHOLDER"
+    },
+    "supplier": {
+      "name": "PLACEHOLDER (estimate from AliExpress search, confirm)",
+      "url": "https://example.com/supplier-link",
+      "cost": 13
+    }
+  },
+  {
+    "id": "dribble-goggles",
+    "slug": "basketball-dribble-goggles",
+    "name": "No-Look Dribble Goggles",
+    "tagline": "Stop staring at the ball. Start seeing the floor.",
+    "price": 1999,
+    "compareAt": 2499,
+    "category": "Training",
+    "badge": "Under $20",
+    "featured": false,
+    "inStock": true,
+    "options": [],
+    "image": "/assets/img/dribble-goggles.svg",
+    "description": "Training goggles that block your downward view, so you learn to dribble by feel and keep your eyes up on defenders. A simple drill tool used by youth coaches everywhere.",
+    "bullets": [
+      "Blocks the bottom of your view to build ball control by feel",
+      "Adjustable elastic strap fits teens and adults",
+      "Lightweight frame stays put during drills",
+      "Fits over most prescription glasses"
+    ],
+    "specs": {
+      "Fit": "PLACEHOLDER",
+      "Material": "PLACEHOLDER",
+      "Weight": "PLACEHOLDER"
+    },
+    "supplier": {
+      "name": "PLACEHOLDER (estimate from AliExpress search, confirm)",
+      "url": "https://example.com/supplier-link",
+      "cost": 4
+    }
+  },
+  {
+    "id": "jump-rope",
+    "slug": "weighted-speed-jump-rope-counter",
+    "name": "Double Under Speed Rope",
+    "tagline": "Digital counter handles. Tangle-free cable.",
+    "price": 2499,
+    "compareAt": 3499,
+    "category": "Conditioning",
+    "badge": "",
+    "featured": false,
+    "inStock": true,
+    "options": [
+      "Volt",
+      "Blaze Orange"
+    ],
+    "image": "/assets/img/jump-rope.svg",
+    "description": "A fast ball-bearing jump rope with a built-in counter in the handle, so every set is tracked. Adjustable length for any height and a coated cable that won't kink.",
+    "bullets": [
+      "Digital counter tracks jumps and time",
+      "Smooth ball-bearing handles for double unders",
+      "Adjustable steel cable fits any height",
+      "Coiled travel case friendly"
+    ],
+    "specs": {
+      "Length": "PLACEHOLDER",
+      "Handle": "PLACEHOLDER",
+      "Counter": "PLACEHOLDER"
+    },
+    "supplier": {
+      "name": "PLACEHOLDER (estimate from AliExpress search, confirm)",
+      "url": "https://example.com/supplier-link",
+      "cost": 6
+    }
+  },
+  {
+    "id": "band-set",
+    "slug": "resistance-band-set",
+    "name": "Full Court Resistance Band Set",
+    "tagline": "Five levels. Every muscle. Fits in a backpack.",
+    "price": 2999,
+    "compareAt": 3999,
+    "category": "Home Gym",
+    "badge": "",
+    "featured": true,
+    "inStock": true,
+    "options": [],
+    "image": "/assets/img/band-set.svg",
+    "description": "Five color-coded loop bands from light to extra heavy, for warmups, mobility, legs, glutes and upper body. Pack them in the carry bag and train anywhere.",
+    "bullets": [
+      "5 resistance levels, color coded",
+      "Great for warmups, lateral quickness, and leg days",
+      "Carry bag and printed workout guide included",
+      "Latex-free fabric option holds shape"
+    ],
+    "specs": {
+      "Resistance levels": "PLACEHOLDER",
+      "Material": "PLACEHOLDER",
+      "Size": "PLACEHOLDER"
+    },
+    "supplier": {
+      "name": "PLACEHOLDER (estimate from AliExpress search, confirm)",
+      "url": "https://example.com/supplier-link",
+      "cost": 6
+    }
+  },
+  {
+    "id": "hand-gripper",
+    "slug": "adjustable-hand-grip-strengthener",
+    "name": "Grip Lock Hand Strengthener",
+    "tagline": "Adjustable tension for forearms that pop.",
+    "price": 1699,
+    "compareAt": 2299,
+    "category": "Training",
+    "badge": "Under $20",
+    "featured": false,
+    "inStock": true,
+    "options": [],
+    "image": "/assets/img/hand-gripper.svg",
+    "description": "An adjustable hand gripper that dials from easy to brutal. Build grip for lifting, ball handling, and climbing while you watch TV or sit in class.",
+    "bullets": [
+      "Adjustable resistance dial",
+      "Non-slip handles",
+      "Fits in a pocket or gym bag",
+      "Great for forearms and wrist stability"
+    ],
+    "specs": {
+      "Resistance range": "PLACEHOLDER",
+      "Material": "PLACEHOLDER",
+      "Weight": "PLACEHOLDER"
+    },
+    "supplier": {
+      "name": "PLACEHOLDER (estimate from AliExpress search, confirm)",
+      "url": "https://example.com/supplier-link",
+      "cost": 3
+    }
+  },
+  {
+    "id": "lifting-straps",
+    "slug": "padded-lifting-straps",
+    "name": "Deadlift Day Lifting Straps",
+    "tagline": "Pull heavier without your grip giving out.",
+    "price": 1999,
+    "compareAt": 2499,
+    "category": "Gym Bag",
+    "badge": "",
+    "featured": false,
+    "inStock": true,
+    "options": [],
+    "image": "/assets/img/lifting-straps.svg",
+    "description": "Padded cotton lifting straps that wrap the bar so your back and legs do the work, not your grip. A must-have for deadlifts, rows and pull-ups.",
+    "bullets": [
+      "Neoprene-padded wrists for comfort",
+      "Heavy-duty cotton straps hold under load",
+      "Sold as a pair",
+      "Works with barbells, dumbbells and pull-up bars"
+    ],
+    "specs": {
+      "Length": "PLACEHOLDER",
+      "Material": "PLACEHOLDER",
+      "Width": "PLACEHOLDER"
+    },
+    "supplier": {
+      "name": "PLACEHOLDER (estimate from AliExpress search, confirm)",
+      "url": "https://example.com/supplier-link",
+      "cost": 4
+    }
+  },
+  {
+    "id": "ab-wheel",
+    "slug": "ab-roller-wheel-with-knee-pad",
+    "name": "Six Pack Ab Roller",
+    "tagline": "One wheel. Brutal core work.",
+    "price": 2499,
+    "compareAt": 3499,
+    "category": "Home Gym",
+    "badge": "",
+    "featured": false,
+    "inStock": true,
+    "options": [],
+    "image": "/assets/img/ab-wheel.svg",
+    "description": "A wide, stable ab wheel with foam handles and a knee pad. Ten minutes a day hits your whole core harder than a hundred crunches.",
+    "bullets": [
+      "Wide wheel for stability",
+      "Comfort foam handles",
+      "Thick knee pad included",
+      "Quiet on wood floors and carpet"
+    ],
+    "specs": {
+      "Wheel width": "PLACEHOLDER",
+      "Material": "PLACEHOLDER",
+      "Max load": "PLACEHOLDER"
+    },
+    "supplier": {
+      "name": "PLACEHOLDER (estimate from AliExpress search, confirm)",
+      "url": "https://example.com/supplier-link",
+      "cost": 6
+    }
+  },
+  {
+    "id": "sweatband-set",
+    "slug": "headband-wristband-sweatband-set",
+    "name": "Old School Sweatband Set",
+    "tagline": "Headband plus two wristbands. Classic court style.",
+    "price": 1499,
+    "compareAt": 1999,
+    "category": "Gear",
+    "badge": "",
+    "featured": false,
+    "inStock": true,
+    "options": [
+      "White / Orange",
+      "Black / Volt"
+    ],
+    "image": "/assets/img/sweatband-set.svg",
+    "description": "A thick terry headband and two matching wristbands that keep sweat out of your eyes and off your hands. Throwback look, modern fit.",
+    "bullets": [
+      "Thick cotton terry soaks up sweat",
+      "Headband plus two wristbands",
+      "Stretch fit for most heads and wrists",
+      "Machine washable"
+    ],
+    "specs": {
+      "Material": "PLACEHOLDER",
+      "Fit": "PLACEHOLDER",
+      "Contents": "PLACEHOLDER"
+    },
+    "supplier": {
+      "name": "PLACEHOLDER (estimate from AliExpress search, confirm)",
+      "url": "https://example.com/supplier-link",
+      "cost": 3
+    }
+  }
+]

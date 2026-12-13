@@ -1,0 +1,12 @@
+{
+  "name": "block-and-barbell-store",
+  "private": true,
+  "description": "Custom storefront with Bagify Dashboard. Static pages + one Cloudflare Worker for checkout.",
+  "scripts": {
+    "build": "node build.js",
+    "preview": "node build.js --preview",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}
