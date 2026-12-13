@@ -84,10 +84,11 @@ h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--volt
 </form></div></main>
 <div class="toast" id="toast"></div>
 <script>
-let items=[],cur=0;const $=s=>document.querySelector(s),f=$("#f");
+let items=[],cur=0;try{items=JSON.parse(localStorage.getItem("bagify_products_v1"))||[]}catch{}const $=s=>document.querySelector(s),f=$("#f");
 const slugify=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",1800)};
-function list(){$("#list").innerHTML=items.map((p,i)=>`<div class="item${i===cur?" on":""}" data-i="${i}"><img src="${p.image&&!p.image.startsWith("/")?p.image:"src"+(p.image||"")}" alt="" onerror="this.style.visibility='hidden'"><div><b>${p.name||"Untitled"}</b><small>$${(p.price/100||0).toFixed(2)}${p.inStock===false?" &middot; sold out":""}${cjReady(p)?" &middot; auto-ships":""}</small></div></div>`).join("")||'<p style="color:var(--mut)">Open your products.json to start.</p>';
+const PK="bagify_products_v1";function keep(){try{localStorage.setItem(PK,JSON.stringify(items))}catch{}}
+function list(){keep();$("#list").innerHTML=items.map((p,i)=>`<div class="item${i===cur?" on":""}" data-i="${i}"><img src="${p.image&&!p.image.startsWith("/")?p.image:(location.protocol==="file:"?"src":"")+(p.image||"")}" alt="" onerror="this.style.visibility='hidden'"><div><b>${p.name||"Untitled"}</b><small>$${(p.price/100||0).toFixed(2)}${p.inStock===false?" &middot; sold out":""}${cjReady(p)?" &middot; auto-ships":""}</small></div></div>`).join("")||'<p style="color:var(--mut)">Open your products.json to start.</p>';
   document.querySelectorAll(".item").forEach(e=>e.onclick=()=>{cur=+e.dataset.i;fill();list()})}
 function fill(){const p=items[cur];f.hidden=!p;if(!p)return;const E=f.elements;
   E.name.value=p.name||"";E.tagline.value=p.tagline||"";E.price.value=p.price?(p.price/100).toFixed(2):"";E.compareAt.value=p.compareAt?(p.compareAt/100).toFixed(2):"";

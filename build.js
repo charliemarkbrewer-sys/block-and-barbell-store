@@ -224,6 +224,10 @@ fs.rmSync(OUT, { recursive: true, force: true });
 const cp = (a, b) => fs.cpSync(a, b, { recursive: true });
 cp(path.join(SRC, "assets"), path.join(OUT, "assets"));
 fs.rmSync(path.join(OUT, "assets/styles.css"));
+// Bagify Dashboard as an installable app at /bagify/ (not linked, not indexed; it holds no store data itself).
+cp(path.join(SRC, "bagify"), path.join(OUT, "bagify"));
+fs.writeFileSync(path.join(OUT, "bagify/index.html"), fs.readFileSync(path.join(__dirname, "bagify-dashboard.html"), "utf8").replace("<title>",
+  '<meta name="robots" content="noindex"><meta name="theme-color" content="#0b0b0c"><link rel="manifest" href="/bagify/manifest.webmanifest"><link rel="icon" href="/bagify/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/bagify/icon-192.png"><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/bagify/sw.js",{scope:"/bagify/"}))</script><title>'));
 const relativize = (html, pathname) => {
   // Offline/artifact preview: turn "/x/" links into relative "../x/index.html" links.
   const depth = pathname.endsWith(".html") ? 0 : pathname.split("/").filter(Boolean).length;
@@ -246,7 +250,7 @@ for (const [p, html] of pages) {
 }
 fs.writeFileSync(path.join(OUT, "catalog.json"), JSON.stringify(products.map(pub)));
 fs.writeFileSync(path.join(OUT, "store-config.json"), JSON.stringify({ freeShippingMinCents: cfg.freeShippingMinCents, flatShippingCents: cfg.flatShippingCents, currency: cfg.currency, name: cfg.name }));
-fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /checkout/\nDisallow: /thank-you/\nSitemap: ${abs("/sitemap.xml")}\n`);
+fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /checkout/\nDisallow: /thank-you/\nDisallow: /bagify/\nSitemap: ${abs("/sitemap.xml")}\n`);
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter(([p, h]) => !h.includes('name="robots" content="noindex"')).map(([p]) => `<url><loc>${abs(p)}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 fs.writeFileSync(path.join(OUT, "manifest.webmanifest"), JSON.stringify({ name: cfg.name, short_name: cfg.shortName, start_url: "/", display: "standalone", background_color: "#0b0b0c", theme_color: "#0b0b0c", icons: [{ src: "/assets/img/favicon.svg", sizes: "any", type: "image/svg+xml" }] }));

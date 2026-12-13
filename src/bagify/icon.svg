@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0b0b0c"/>
+  <!-- bag body -->
+  <path d="M206 168 C150 210 96 282 96 352 C96 420 150 452 256 452 C362 452 416 420 416 352 C416 282 362 210 306 168 Z" fill="#c8ff2e"/>
+  <!-- neck + flaps -->
+  <path d="M200 92 L230 124 L256 96 L282 124 L312 92 L322 140 C300 156 212 156 190 140 Z" fill="#c8ff2e"/>
+  <!-- tie -->
+  <rect x="184" y="146" width="144" height="30" rx="15" fill="#ff5a1f"/>
+  <path d="M300 160 C340 150 360 120 352 100" stroke="#ff5a1f" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <!-- dollar sign -->
+  <text x="256" y="402" text-anchor="middle" font-family="Anton,Impact,'Arial Black',sans-serif" font-weight="900" font-size="210" fill="#0b0b0c">$</text>
+</svg>

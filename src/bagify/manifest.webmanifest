@@ -1,0 +1,23 @@
+{
+  "name": "Bagify Dashboard",
+  "short_name": "Bagify",
+  "description": "Edit Block & Barbell products, prices, margins and CJ auto-shipping.",
+  "id": "/bagify/",
+  "start_url": "/bagify/",
+  "scope": "/bagify/",
+  "display": "standalone",
+  "background_color": "#0b0b0c",
+  "theme_color": "#0b0b0c",
+  "icons": [
+    {
+      "src": "/bagify/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/bagify/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
