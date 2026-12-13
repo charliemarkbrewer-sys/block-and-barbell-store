@@ -4,7 +4,10 @@
 //   PAYPAL_CLIENT_ID, PAYPAL_SECRET   from developer.paypal.com
 //   PAYPAL_ENV                   "sandbox" (default) or "live"
 //   KLAVIYO_PUBLIC_KEY, KLAVIYO_LIST_ID   optional, for email signups
+//   STRIPE_WEBHOOK_SECRET, CJ_API_KEY, CJ_AUTO_PAY, CJ_LOGISTIC   automatic CJ fulfillment (see lib/fulfill.js)
 import { priceCart, CartError } from "./lib/pricing.js";
+import { cartToMetadata, handleStripeWebhook } from "./lib/fulfill.js";
+import products from "./src/products.json" with { type: "json" };
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
@@ -59,6 +62,11 @@ async function stripeCheckout(request, env) {
     f.set("shipping_options[0][shipping_rate_data][tax_behavior]", "exclusive");
     f.set("shipping_options[0][shipping_rate_data][tax_code]", "txcd_92010001"); // shipping
   }
+  for (const [k, v] of Object.entries(cartToMetadata(order.lines))) {
+    f.set(`metadata[${k}]`, v);
+    f.set(`payment_intent_data[metadata][${k}]`, v);
+  }
+  f.set("payment_intent_data[metadata][order_summary]", order.lines.map(l => `${l.qty}x ${l.id}${l.option ? " [" + l.option + "]" : ""}`).join(", ").slice(0, 490));
   f.set("metadata[order_summary]", order.lines.map(l => `${l.qty}x ${l.id}${l.option ? " [" + l.option + "]" : ""}`).join(", ").slice(0, 490));
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST", body: f,
@@ -130,6 +138,11 @@ const routes = { "/api/stripe-checkout": stripeCheckout, "/api/paypal-order": pa
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/stripe-webhook") {
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+      try { return await handleStripeWebhook(request, env, products); }
+      catch (e) { console.log("webhook error", e && e.stack); return json({ error: "webhook failed" }, 500); }
+    }
     const handler = routes[url.pathname];
     if (handler) {
       if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);

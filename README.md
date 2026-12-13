@@ -41,11 +41,19 @@ A custom online store that replaces Shopify for $0 a month. It is plain HTML, CS
    - **Ad pixels:** paste your Meta pixel ID or TikTok pixel ID into `metaPixelId` / `tiktokPixelId`. They load after the page, so they never slow it down. ViewContent, AddToCart, InitiateCheckout and Purchase are tracked automatically.
    - **Custom domain** (about $10 a year): buy it in Cloudflare → Domain Registration, then add it under your Worker → Settings → Domains.
 
-## When an order comes in
+## When an order comes in (hands-off)
 
-1. Stripe (or PayPal) emails you. The order shows the items, color, and the customer's shipping address.
-2. Order the same item from your supplier using the customer's address.
-3. When the supplier gives you tracking, email it to the customer (a Stripe receipt reply works).
+Once auto-fulfillment is set up, a paid Stripe order goes to CJdropshipping by itself and CJ ships it straight to the buyer. You never touch the product.
+
+**One-time setup (about 10 minutes):**
+
+1. In the Bagify Dashboard, paste each product's CJ variant ID ("VID") and save products.json to `src/`.
+2. CJdropshipping > My CJ > Authorization > API: copy your API key. In Cloudflare > your Worker > Settings > Variables and Secrets, add it as a **secret** named `CJ_API_KEY`.
+3. Stripe > Developers > Webhooks > Add endpoint: `https://YOUR-STORE/api/stripe-webhook`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Copy the signing secret (`whsec_...`) into Cloudflare as a secret named `STRIPE_WEBHOOK_SECRET`.
+4. Start with `CJ_AUTO_PAY` unset: CJ creates each order and waits for you to click Pay in CJ (a good way to check the first few). When you trust it, top up your CJ wallet and add a variable `CJ_AUTO_PAY` = `true`. From then on nothing needs you.
+5. Optional: `CJ_LOGISTIC` picks the CJ shipping method (default `CJPacket Ordinary`).
+
+**If something goes wrong:** the store answers Stripe with an error, Stripe retries for up to 3 days, and Stripe emails you if it keeps failing. Products with no CJ variant ID, and PayPal orders, still need placing by hand in CJ with the buyer's address from the Stripe or PayPal email. CJ adds tracking to the order; turn on Stripe's customer emails (Settings > Customer emails) so buyers get a receipt.
 
 ## Making changes
 

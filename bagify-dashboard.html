@@ -67,6 +67,14 @@ h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--volt
 <div class="full"><label>Supplier product link</label><input name="supUrl" type="url"></div>
 <div class="full">Profit per sale before fees: <span class="margin" id="margin">-</span></div>
 </div>
+<h2>Auto-fulfillment (CJdropshipping)</h2>
+<p style="color:var(--mut);margin:0 0 10px">When someone pays, the store places this order with CJ and CJ ships it to the buyer. Copy the variant ID ("VID") from the product's page in CJ. Leave blank to fulfil by hand.</p>
+<div class="g">
+<div><label>CJ variant ID <em>(if no options)</em></label><input name="cjVid" autocomplete="off"></div>
+<div><label>Ships from</label><select name="cjFrom"><option value="">China warehouse (default)</option><option value="US">US warehouse</option></select></div>
+<div class="full"><label>CJ variant ID per option <em>(one per line, like Size 7 (men's): 1234ABCD)</em></label><textarea name="cjVariants"></textarea></div>
+<div class="full">Status: <span class="margin" id="cjst">-</span></div>
+</div>
 <h2>Advanced</h2>
 <div class="g">
 <div><label>ID <em>(never change after launch)</em></label><input name="id" pattern="[a-z0-9-]+" required></div>
@@ -79,23 +87,31 @@ h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--volt
 let items=[],cur=0;const $=s=>document.querySelector(s),f=$("#f");
 const slugify=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",1800)};
-function list(){$("#list").innerHTML=items.map((p,i)=>`<div class="item${i===cur?" on":""}" data-i="${i}"><img src="${p.image&&!p.image.startsWith("/")?p.image:"src"+(p.image||"")}" alt="" onerror="this.style.visibility='hidden'"><div><b>${p.name||"Untitled"}</b><small>$${(p.price/100||0).toFixed(2)}${p.inStock===false?" &middot; sold out":""}</small></div></div>`).join("")||'<p style="color:var(--mut)">Open your products.json to start.</p>';
+function list(){$("#list").innerHTML=items.map((p,i)=>`<div class="item${i===cur?" on":""}" data-i="${i}"><img src="${p.image&&!p.image.startsWith("/")?p.image:"src"+(p.image||"")}" alt="" onerror="this.style.visibility='hidden'"><div><b>${p.name||"Untitled"}</b><small>$${(p.price/100||0).toFixed(2)}${p.inStock===false?" &middot; sold out":""}${cjReady(p)?" &middot; auto-ships":""}</small></div></div>`).join("")||'<p style="color:var(--mut)">Open your products.json to start.</p>';
   document.querySelectorAll(".item").forEach(e=>e.onclick=()=>{cur=+e.dataset.i;fill();list()})}
 function fill(){const p=items[cur];f.hidden=!p;if(!p)return;const E=f.elements;
   E.name.value=p.name||"";E.tagline.value=p.tagline||"";E.price.value=p.price?(p.price/100).toFixed(2):"";E.compareAt.value=p.compareAt?(p.compareAt/100).toFixed(2):"";
   E.category.value=p.category||"";E.badge.value=p.badge||"";E.options.value=(p.options||[]).join(", ");E.inStock.checked=p.inStock!==false;E.featured.checked=!!p.featured;
   E.description.value=p.description||"";E.bullets.value=(p.bullets||[]).join("\n");E.specs.value=Object.entries(p.specs||{}).map(([k,v])=>k+": "+v).join("\n");E.image.value=p.image||"";
-  const s=p.supplier||{};E.supName.value=s.name||"";E.supCost.value=s.cost?s.cost:"";E.supUrl.value=s.url||"";E.id.value=p.id||"";E.slug.value=p.slug||"";margin()}
+  const s=p.supplier||{};E.supName.value=s.name||"";E.supCost.value=s.cost?s.cost:"";E.supUrl.value=s.url||"";E.id.value=p.id||"";E.slug.value=p.slug||"";
+  const cj=p.cj||{};E.cjVid.value=cj.vid||"";E.cjFrom.value=cj.from||"";E.cjVariants.value=Object.entries(cj.variants||{}).map(([k,v])=>k+": "+v).join("\n");margin();cjst()}
 function read(){const E=f.elements,p=items[cur];const c=v=>v===""?null:Math.round(parseFloat(v)*100);
   Object.assign(p,{name:E.name.value.trim(),tagline:E.tagline.value.trim(),price:c(E.price.value)||0,compareAt:c(E.compareAt.value),category:E.category.value.trim(),badge:E.badge.value.trim(),
   options:E.options.value.split(",").map(s=>s.trim()).filter(Boolean),inStock:E.inStock.checked,featured:E.featured.checked,description:E.description.value.trim(),
   bullets:E.bullets.value.split("\n").map(s=>s.trim()).filter(Boolean),specs:Object.fromEntries(E.specs.value.split("\n").map(l=>l.split(/:(.*)/s)).filter(a=>a[0].trim()&&a[1]).map(a=>[a[0].trim(),a[1].trim()])),
   image:E.image.value.trim(),supplier:{name:E.supName.value.trim(),url:E.supUrl.value.trim(),cost:parseFloat(E.supCost.value)||0},id:E.id.value.trim(),slug:E.slug.value.trim()});
+  const cv=Object.fromEntries(E.cjVariants.value.split("\n").map(l=>l.split(/:(?=[^:]*$)/)).filter(a=>a[0].trim()&&a[1]&&a[1].trim()).map(a=>[a[0].trim(),a[1].trim()]));
+  const cj={};if(E.cjVid.value.trim())cj.vid=E.cjVid.value.trim();if(Object.keys(cv).length)cj.variants=cv;if(E.cjFrom.value)cj.from=E.cjFrom.value;
+  if(Object.keys(cj).length)p.cj=cj;else delete p.cj;
   if(!p.compareAt)delete p.compareAt}
+function cjReady(p){const cj=p.cj||{};if(!(p.options||[]).length)return !!cj.vid;return p.options.every(o=>(cj.variants&&cj.variants[o])||cj.vid)}
+function cjst(){const p=items[cur],el=$("#cjst");if(!p||!el)return;const cj=p.cj||{},miss=(p.options||[]).filter(o=>!(cj.variants&&cj.variants[o])&&!cj.vid);
+  if(cjReady(p)){el.textContent="Ready: paid orders go to CJ automatically";el.className="margin ok"}
+  else{el.textContent=(p.options||[]).length&&(cj.vid||cj.variants)?"Missing a VID for: "+miss.join(", "):"Not set: you'd place this order by hand";el.className="margin bad"}}
 function margin(){const E=f.elements,pr=parseFloat(E.price.value)||0,co=parseFloat(E.supCost.value)||0,m=$("#margin");
   if(!pr||!co){m.textContent="add price and cost to see it";m.className="margin";return}
   const fee=pr*0.029+0.30,profit=pr-co-fee;m.textContent=`$${profit.toFixed(2)} (${Math.round(profit/pr*100)}% margin, after about $${fee.toFixed(2)} card fee)`;m.className="margin "+(profit/pr<0.3?"bad":"ok")}
-f.addEventListener("input",e=>{if(!items[cur])return;if(e.target.name==="name"&&!items[cur]._locked){f.elements.slug.value=slugify(e.target.value);if(!items[cur]._saved)f.elements.id.value=slugify(e.target.value).slice(0,40)}read();list();margin()});
+f.addEventListener("input",e=>{if(!items[cur])return;if(e.target.name==="name"&&!items[cur]._locked){f.elements.slug.value=slugify(e.target.value);if(!items[cur]._saved)f.elements.id.value=slugify(e.target.value).slice(0,40)}read();list();margin();cjst()});
 $("#open").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{items=JSON.parse(await file.text());items.forEach(p=>{p._locked=true;p._saved=true});cur=0;fill();list();toast("Loaded "+items.length+" products")}catch{alert("That file isn't valid products.json")}};
 $("#add").onclick=()=>{items.push({id:"new-product-"+(items.length+1),slug:"new-product-"+(items.length+1),name:"",price:0,inStock:true,featured:false,options:[],bullets:[],specs:{},image:"/assets/img/",description:"",supplier:{name:"",url:"",cost:0}});cur=items.length-1;fill();list();f.elements.name.focus()};
 $("#dup").onclick=()=>{const c=JSON.parse(JSON.stringify(items[cur]));c.id+="-copy";c.slug+="-copy";c.name+=" copy";delete c._locked;delete c._saved;items.push(c);cur=items.length-1;fill();list()};
@@ -103,8 +119,8 @@ $("#del").onclick=()=>{if(confirm("Delete "+(items[cur].name||"this product")+"?
 $("#save").onclick=()=>{const bad=items.find(p=>!p.name||!p.price||!p.image||!p.description||!p.id);if(bad){alert("Every product needs a name, price, image and description. Check: "+(bad.name||bad.id));return}
   const ids=items.map(p=>p.id);if(new Set(ids).size!==ids.length){alert("Two products share the same ID. Make each ID unique.");return}
   const out=items.map(({_locked,_saved,...p})=>p);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)+"\n"],{type:"application/json"}));a.download="products.json";a.click();toast("Downloaded. Replace src/products.json with it.")};
-const STEPS=["Pick your final products and order a sample of each","Replace placeholder photos, specs and supplier links here","Fill in your name, email, address and state in src/site.config.json","Set real processing and shipping days in site.config.json","Create a free Cloudflare account and deploy the store","Create a Stripe account and add your secret key to Cloudflare","Place a test order with Stripe's test card 4242 4242 4242 4242","Switch Stripe to live mode and add the live key","Optional: connect PayPal, Klaviyo email signups, and TikTok or Meta pixels","Optional: buy a custom domain (about $10 a year)"];
-const LK="bagify_launch";let done={};try{done=JSON.parse(localStorage.getItem(LK))||{}}catch{}
+const STEPS=["Deploy the store to Cloudflare (free)","Connect Stripe and place a test order","Get CJdropshipping quotes for each product (free sourcing requests)","Paste real photos, specs, costs and CJ variant IDs here, then save products.json","Add your CJ API key and Stripe webhook secret in Cloudflare so orders ship automatically","Add money to your CJ wallet and turn on CJ_AUTO_PAY","Switch Stripe to live mode and add the live key","Optional: Indiana Retail Merchant Certificate, then turn on Stripe Tax","Optional: connect PayPal, Klaviyo email signups, and TikTok or Meta pixels","Optional: buy a custom domain (about $10 a year)"];
+const LK="bagify_launch_v2";let done={0:true,1:true};try{done=JSON.parse(localStorage.getItem(LK))||done}catch{}
 function launch(){const n=STEPS.filter((_,i)=>done[i]).length;document.getElementById("lc-n").textContent=n+" of "+STEPS.length+" done";document.getElementById("lc-bar").style.width=n/STEPS.length*100+"%";
   document.getElementById("lc").innerHTML=STEPS.map((t,i)=>`<label><input type="checkbox" data-i="${i}"${done[i]?" checked":""}>${t}</label>`).join("");
   document.querySelectorAll("#lc input").forEach(c=>c.onchange=()=>{done[c.dataset.i]=c.checked;try{localStorage.setItem(LK,JSON.stringify(done))}catch{}launch()})}
