@@ -35,7 +35,7 @@ h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--volt
 @media(max-width:800px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.g{grid-template-columns:1fr}}
 </style></head><body>
 <header><h1>Bagify <span>Dashboard</span></h1>
-<label class="file">Open products.json<input type="file" id="open" accept=".json,application/json"></label>
+<button id="pull" type="button" title="Load the products that are live on your store right now">Load from store</button><label class="file">Open products.json<input type="file" id="open" accept=".json,application/json"></label>
 <button id="add">+ New product</button><button class="pri" id="save">Download products.json</button></header>
 <main><aside><div id="list"></div></aside>
 <div><div class="stats" id="stats"></div>
@@ -113,7 +113,12 @@ function margin(){const E=f.elements,pr=parseFloat(E.price.value)||0,co=parseFlo
   if(!pr||!co){m.textContent="add price and cost to see it";m.className="margin";return}
   const fee=pr*0.029+0.30,profit=pr-co-fee;m.textContent=`$${profit.toFixed(2)} (${Math.round(profit/pr*100)}% margin, after about $${fee.toFixed(2)} card fee)`;m.className="margin "+(profit/pr<0.3?"bad":"ok")}
 f.addEventListener("input",e=>{if(!items[cur])return;if(e.target.name==="name"&&!items[cur]._locked){f.elements.slug.value=slugify(e.target.value);if(!items[cur]._saved)f.elements.id.value=slugify(e.target.value).slice(0,40)}read();list();margin();cjst()});
-$("#open").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{items=JSON.parse(await file.text());items.forEach(p=>{p._locked=true;p._saved=true});cur=0;fill();list();toast("Loaded "+items.length+" products")}catch{alert("That file isn't valid products.json")}};
+function useData(data,from){const arr=Array.isArray(data)?data:data&&Array.isArray(data.products)?data.products:null;
+  if(!arr||!arr.length||!arr.every(p=>p&&typeof p==="object"&&p.id)){alert("That file has no products in it. Pick the products.json from your store's src folder, or use Load from store.");return false}
+  items=arr;items.forEach(p=>{p._locked=true;p._saved=true});cur=0;fill();list();toast("Loaded "+items.length+" products from "+from);return true}
+$("#open").onchange=async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;let data;try{data=JSON.parse((await file.text()).replace(/^\uFEFF/,""))}catch{alert("That file isn't valid products.json");return}useData(data,file.name)};
+async function loadStore(){if(location.protocol==="file:")return false;try{const r=await fetch("/bagify/products.json",{cache:"no-store"});if(!r.ok)return false;return useData(await r.json(),"your store")}catch{return false}}
+$("#pull").onclick=()=>{if(items.length&&!confirm("Replace what's here with the products currently on your store? Unsaved changes will be lost."))return;loadStore().then(ok=>{if(!ok)alert("Couldn't reach your store. Check your internet connection.")})};
 $("#add").onclick=()=>{items.push({id:"new-product-"+(items.length+1),slug:"new-product-"+(items.length+1),name:"",price:0,inStock:true,featured:false,options:[],bullets:[],specs:{},image:"/assets/img/",description:"",supplier:{name:"",url:"",cost:0}});cur=items.length-1;fill();list();f.elements.name.focus()};
 $("#dup").onclick=()=>{const c=JSON.parse(JSON.stringify(items[cur]));c.id+="-copy";c.slug+="-copy";c.name+=" copy";delete c._locked;delete c._saved;items.push(c);cur=items.length-1;fill();list()};
 $("#del").onclick=()=>{if(confirm("Delete "+(items[cur].name||"this product")+"?")){items.splice(cur,1);cur=Math.max(0,cur-1);fill();list()}};
@@ -130,4 +135,5 @@ function stats(){const live=items.filter(p=>p.inStock!==false),m=items.filter(p=
   document.getElementById("stats").innerHTML=[[items.length,"products"],[live.length,"in stock"],[avg,"avg margin"],[ph,"still have placeholders"]].map(([v,l])=>`<div class="stat"><b>${v}</b><small>${l}</small></div>`).join("")}
 const _list=list;list=function(){_list();stats()};
 launch();fill();list();
+if(!items.length)loadStore();
 </script></body></html>

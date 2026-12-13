@@ -249,6 +249,8 @@ for (const [p, html] of pages) {
   fs.writeFileSync(file, PREVIEW ? relativize(html, p) : html);
 }
 fs.writeFileSync(path.join(OUT, "catalog.json"), JSON.stringify(products.map(pub)));
+// Starter data for the Bagify Dashboard app: everything except private supplier details.
+fs.writeFileSync(path.join(OUT, "bagify/products.json"), JSON.stringify(products.map(({ supplier, ...p }) => p), null, 2));
 fs.writeFileSync(path.join(OUT, "store-config.json"), JSON.stringify({ freeShippingMinCents: cfg.freeShippingMinCents, flatShippingCents: cfg.flatShippingCents, currency: cfg.currency, name: cfg.name }));
 fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /checkout/\nDisallow: /thank-you/\nDisallow: /bagify/\nSitemap: ${abs("/sitemap.xml")}\n`);
 const today = new Date().toISOString().slice(0, 10);
