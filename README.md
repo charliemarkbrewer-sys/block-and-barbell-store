@@ -33,6 +33,7 @@ A custom online store that replaces Shopify for $0 a month. It is plain HTML, CS
    - Run `npx wrangler secret put STRIPE_SECRET_KEY` and paste it.
    - On your store, buy something with card `4242 4242 4242 4242`, any future date, any CVC. You should land on the thank-you page and see the order in Stripe with the shipping address.
    - In Stripe → Settings → Payment methods, turn on Apple Pay, Google Pay and Link. In Settings → Emails, turn on receipts for customers and "successful payments" emails for yourself.
+   - **Sales tax (Stripe Tax):** in Stripe → Tax, add your origin address and a registration for each state where you're registered to collect tax (Indiana first, once you have your Indiana Retail Merchant Certificate). Then add a Cloudflare variable `STRIPE_AUTOMATIC_TAX` = `true`. Checkout then adds the right tax to each order. Cost: 0.5% of orders in registered states only.
    - When the test works, activate your Stripe account, copy the **live** secret key (`sk_live_...`) and run the `secret put` command again with it.
 5. **Optional extras** (all free to start)
    - **PayPal:** create a business app at developer.paypal.com. Put the **client ID** in `site.config.json` → `paypalClientId`, then run `npx wrangler secret put PAYPAL_CLIENT_ID`, `npx wrangler secret put PAYPAL_SECRET`, and `npx wrangler secret put PAYPAL_ENV` (type `live` when you're ready, leave it out for sandbox testing).

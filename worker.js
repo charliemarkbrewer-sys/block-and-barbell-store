@@ -48,6 +48,17 @@ async function stripeCheckout(request, env) {
   f.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(order.shipping));
   f.set("shipping_options[0][shipping_rate_data][fixed_amount][currency]", cfg.currency || "usd");
   f.set("shipping_options[0][shipping_rate_data][display_name]", order.shipping ? "Standard tracked shipping" : "Free tracked shipping");
+  // Stripe Tax (0.5% per order, only in states where you're registered). Turn on with the
+  // STRIPE_AUTOMATIC_TAX=true variable after adding your state registration in Stripe > Tax.
+  if (env.STRIPE_AUTOMATIC_TAX === "true") {
+    f.set("automatic_tax[enabled]", "true");
+    order.lines.forEach((_, i) => {
+      f.set(`line_items[${i}][price_data][tax_behavior]`, "exclusive");
+      f.set(`line_items[${i}][price_data][product_data][tax_code]`, "txcd_99999999"); // general tangible goods
+    });
+    f.set("shipping_options[0][shipping_rate_data][tax_behavior]", "exclusive");
+    f.set("shipping_options[0][shipping_rate_data][tax_code]", "txcd_92010001"); // shipping
+  }
   f.set("metadata[order_summary]", order.lines.map(l => `${l.qty}x ${l.id}${l.option ? " [" + l.option + "]" : ""}`).join(", ").slice(0, 490));
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST", body: f,
